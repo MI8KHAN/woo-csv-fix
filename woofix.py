@@ -28,12 +28,17 @@ def fix_rows(rows):
         out.append(r)
     return out,errors
 def main():
-    if len(sys.argv)!=3: raise SystemExit("Usage: woofix.py input.csv products-fixed.csv")
+    if len(sys.argv) != 3 or sys.argv[1] == "--check":
+        raise SystemExit("Usage: woofix.py input.csv (products-fixed.csv | --check)")
     with open(sys.argv[1],newline="",encoding="utf-8-sig") as f:
         sample=f.read(4096); f.seek(0)
         delim=max([",",";","\t","|"],key=sample.count)
         rows=list(csv.DictReader(f,delimiter=delim))
     fixed,errors=fix_rows(rows)
+    if sys.argv[2] == "--check":
+        for error in errors:
+            print(error)
+        return 1 if errors else 0
     fields=[]
     for r in fixed:
         for k in r:
