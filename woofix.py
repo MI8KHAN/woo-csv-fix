@@ -4,6 +4,9 @@ import csv, re, sys
 ALIASES={"price":"Regular price","regular_price":"Regular price","sale_price":"Sale price","sku":"SKU","name":"Name","title":"Name","published":"Published","type":"Type","stock":"Stock","categories":"Categories","images":"Images","image":"Images"}
 def clean_price(v):
     v=(v or "").strip().replace("Rs.","").replace("Rs","").replace("$","").replace("PKR","").strip()
+    v=v.strip("€£").strip()
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+,\d{1,2}",v):
+        return v.replace(".","").replace(",",".")
     if re.fullmatch(r"\d+,\d{1,2}",v): v=v.replace(",",".")
     else: v=v.replace(",","")
     return v
