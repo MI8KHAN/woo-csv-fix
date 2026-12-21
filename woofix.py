@@ -27,11 +27,21 @@ def fix_rows(rows):
         except ValueError: errors.append(f"Line {i}: invalid price")
         out.append(r)
     return out,errors
+def detect_delimiter(header):
+    # Prefer recognizable columns over punctuation in custom headers.
+    # Decimal commas and product descriptions in data rows get no vote.
+    def score(delimiter):
+        fields = next(csv.reader([header], delimiter=delimiter))
+        known = sum(field.strip().lower() in ALIASES for field in fields)
+        return known, len(fields)
+
+    return max([",", ";", "\t", "|"], key=score)
+
 def main():
     if len(sys.argv)!=3: raise SystemExit("Usage: woofix.py input.csv products-fixed.csv")
     with open(sys.argv[1],newline="",encoding="utf-8-sig") as f:
-        sample=f.read(4096); f.seek(0)
-        delim=max([",",";","\t","|"],key=sample.count)
+        delim = detect_delimiter(f.readline())
+        f.seek(0)
         rows=list(csv.DictReader(f,delimiter=delim))
     fixed,errors=fix_rows(rows)
     fields=[]
