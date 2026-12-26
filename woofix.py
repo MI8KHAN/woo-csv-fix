@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check and auto-fix WooCommerce product CSVs before import. Stdlib only."""
 import csv, re, sys
-ALIASES={"price":"Regular price","regular_price":"Regular price","sale_price":"Sale price","sku":"SKU","name":"Name","title":"Name","published":"Published","type":"Type","stock":"Stock","categories":"Categories","images":"Images","image":"Images"}
+ALIASES={"price":"Regular price","regular_price":"Regular price","sale_price":"Sale price","sku":"SKU","name":"Name","title":"Name","published":"Published","type":"Type","stock":"Stock","qty":"Stock","quantity":"Stock","categories":"Categories","images":"Images","image":"Images"}
 def clean_price(v):
     v=(v or "").strip().replace("Rs.","").replace("Rs","").replace("$","").replace("PKR","").strip()
     if re.fullmatch(r"\d+,\d{1,2}",v): v=v.replace(",",".")
